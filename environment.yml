@@ -1,0 +1,6 @@
+name: bdip-dev
+channels:
+  - conda-forge
+dependencies:
+  - nodejs=24
+  - go=1.27

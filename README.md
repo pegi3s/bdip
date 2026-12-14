@@ -18,6 +18,16 @@ Follow these steps to set up the project:
 1. Clone the repository to your local machine.
 2. Run `npm install` to install the dependencies.
 
+#### Conda environment (recommended for Linux)
+
+The repository includes an `environment.yml` file that creates a `bdip-dev` environment with the required Node.js and Go versions. To create it and install the dependencies:
+
+```bash
+conda env create -f environment.yml
+conda activate bdip-dev
+npm ci
+```
+
 ## Development Server
 
 To start working on the website:
@@ -26,6 +36,30 @@ To start working on the website:
 2. Open your browser and navigate to `http://localhost:4200/` to view the website.
 
 The application will automatically reload if you make any changes to the source files.
+
+### Development on Linux
+
+The `npm run dev` script uses `backend\\dockerfiles.exe`, which only works on Windows. On Linux, start the Go proxy backend and the Angular development server in two separate terminals after activating the conda environment:
+
+**Terminal 1 — Go proxy backend (port 8080):**
+
+```bash
+conda activate bdip-dev
+CGO_ENABLED=0 go run backend/dockerfiles.go
+```
+
+The Go package from conda is built with cgo enabled but does not include a C compiler. Since the proxy is pure Go, `CGO_ENABLED=0` avoids that dependency.
+
+**Terminal 2 — Angular development server (port 4200):**
+
+```bash
+conda activate bdip-dev
+npm start
+```
+
+Then open `http://localhost:4200/` in your browser. Changes to files under `src/` are reloaded automatically. The backend must be running on port `8080` for the sections that query Docker Hub to work.
+
+If you access the website from another machine or container, start Angular with `npx ng serve --host 0.0.0.0` and make sure ports `4200` and `8080` are reachable.
 
 ## Build
 
